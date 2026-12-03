@@ -91,11 +91,25 @@ ticketForm.addEventListener("submit", (event) => {
 searchInput.addEventListener("input", renderTicketList);
 
 clearData.addEventListener("click", () => {
-  localStorage.removeItem(STORAGE_KEY);
-  tickets = [...seedTickets];
-  selectedTicketId = tickets[0].id;
-  saveTickets();
-  showToast("Base local restaurada.");
+  const previousTickets = tickets;
+  const previousSelectedTicketId = selectedTicketId;
+
+  try {
+    tickets = [];
+    selectedTicketId = null;
+    saveTickets();
+
+    if (localStorage.getItem(STORAGE_KEY) !== "[]") {
+      throw new Error("A base local não foi limpa.");
+    }
+
+    showToast("Base local limpa com sucesso.");
+  } catch {
+    tickets = previousTickets;
+    selectedTicketId = previousSelectedTicketId;
+    showToast("Não foi possível limpar a base local.");
+  }
+
   render();
 });
 
@@ -118,6 +132,10 @@ function saveTickets() {
 }
 
 function nextId() {
+  if (tickets.length === 0) {
+    return 1001;
+  }
+
   return Math.max(...tickets.map((ticket) => ticket.id)) + 1;
 }
 
